@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server>
+    <featureManager>
+        <feature>batch-2.1</feature>
+        <feature>batchManagement-1.0</feature>
+        <feature>messagingClient-3.0</feature>
+        <feature>restfulWS-3.1</feature>
+        <feature>cdi-4.0</feature>
+        <feature>jsonb-3.0</feature>
+    </featureManager>
+
+    <variable name="batch.jms.address" defaultValue="127.0.0.1:7280:BootstrapBasicMessaging"/>
+    <variable name="batch.database.host" defaultValue="127.0.0.1"/>
+    <variable name="batch.database.port" defaultValue="1527"/>
+
+    <httpEndpoint id="defaultHttpEndpoint" host="127.0.0.1"
+                  httpPort="${http.port}" httpsPort="-1"/>
+    <webApplication id="jakartaBatchExample" location="${shared.resource.dir}/jakartaBatchExample.war"
+                    contextRoot="/jakartaBatchExample"/>
+
+    <library id="derbyClient">
+        <fileset dir="${shared.resource.dir}/derby"
+                 includes="derbyclient-*.jar,derbyshared-*.jar,derbytools-*.jar"/>
+    </library>
+    <dataSource id="batchDataSource" type="javax.sql.XADataSource">
+        <jdbcDriver libraryRef="derbyClient"/>
+        <properties.derby.client serverName="${batch.database.host}" portNumber="${batch.database.port}"
+                                 databaseName="distributedBatch" createDatabase="create" securityMechanism="4"/>
+    </dataSource>
+    <databaseStore id="batchStore" dataSourceRef="batchDataSource" tablePrefix="JBATCH_"/>
+    <batchPersistence jobStoreRef="batchStore"/>
+
+    <jmsConnectionFactory id="batchConnectionFactory">
+        <properties.wasJms remoteServerAddress="${batch.jms.address}"/>
+    </jmsConnectionFactory>
+    <jmsQueue id="batchJobSubmissionQueue">
+        <properties.wasJms queueName="distributedBatchQueue" deliveryMode="Persistent"/>
+    </jmsQueue>
+    <jmsActivationSpec id="squarePartitionActivation">
+        <properties.wasJms destinationRef="batchJobSubmissionQueue" destinationType="jakarta.jms.Queue"
+                           remoteServerAddress="${batch.jms.address}"
+                           messageSelector="com_ibm_ws_batch_applicationName = 'jakartaBatchExample' AND com_ibm_ws_batch_work_type = 'Partition' AND com_ibm_ws_batch_stepName = 'squareNumbers' AND com_ibm_ws_batch_partitionNum = ${batch.partition.number}"/>
+    </jmsActivationSpec>
+    <batchJmsExecutor activationSpecRef="squarePartitionActivation" queueRef="batchJobSubmissionQueue"
+                      replyConnectionFactoryRef="batchConnectionFactory"/>
+</server>

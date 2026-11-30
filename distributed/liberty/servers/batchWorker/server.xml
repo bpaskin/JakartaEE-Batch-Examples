@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="Distributed batch worker for square partition 1">
+    <variable name="http.port" defaultValue="9182"/>
+    <variable name="batch.partition.number" value="1"/>
+    <include location="${shared.config.dir}/batch-common.xml"/>
+</server>

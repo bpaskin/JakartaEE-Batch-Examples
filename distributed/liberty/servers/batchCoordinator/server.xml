@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="Distributed batch coordinator and square partition 0">
+    <variable name="http.port" defaultValue="9181"/>
+    <variable name="batch.partition.number" value="0"/>
+    <include location="${shared.config.dir}/batch-common.xml"/>
+
+    <featureManager>
+        <feature>messagingServer-3.0</feature>
+    </featureManager>
+    <wasJmsEndpoint host="127.0.0.1" wasJmsPort="7280" wasJmsSSLPort="-1"/>
+    <messagingEngine>
+        <queue id="distributedBatchQueue" forceReliability="ReliablePersistent"/>
+    </messagingEngine>
+    <batchJmsDispatcher connectionFactoryRef="batchConnectionFactory" queueRef="batchJobSubmissionQueue"/>
+</server>
