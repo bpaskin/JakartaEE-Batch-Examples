@@ -12,18 +12,24 @@ import java.io.Serializable;
 public class NumberItemReader extends AbstractItemReader {
 
     @Inject
-    @BatchProperty(name = "firstNumber")
-    private Integer firstNumber;
+    @BatchProperty(name = "count")
+    private Integer count;
 
     @Inject
-    @BatchProperty(name = "lastNumber")
-    private Integer lastNumber;
+    @BatchProperty(name = "rangeStartPercent")
+    private Integer rangeStartPercent;
+
+    @Inject
+    @BatchProperty(name = "rangeEndPercent")
+    private Integer rangeEndPercent;
 
     private int lastRead;
+    private int lastNumber;
 
     @Override
     public void open(Serializable checkpoint) {
-        lastRead = checkpoint == null ? firstNumber - 1 : (Integer) checkpoint;
+        lastNumber = count * rangeEndPercent / 100;
+        lastRead = checkpoint == null ? count * rangeStartPercent / 100 : (Integer) checkpoint;
     }
 
     @Override

@@ -6,8 +6,9 @@
                 <chunk item-count="4">
                     <reader ref="numberItemReader">
                         <properties>
-                            <property name="firstNumber" value="#{partitionPlan['firstNumber']}"/>
-                            <property name="lastNumber" value="#{partitionPlan['lastNumber']}"/>
+                            <property name="count" value="#{jobParameters['count']}"/>
+                            <property name="rangeStartPercent" value="#{partitionPlan['rangeStartPercent']}"/>
+                            <property name="rangeEndPercent" value="#{partitionPlan['rangeEndPercent']}"/>
                         </properties>
                     </reader>
                     <processor ref="numberPowerProcessor">
@@ -18,11 +19,16 @@
                     <writer ref="numberItemWriter"/>
                 </chunk>
                 <partition>
-                    <mapper ref="squarePartitionMapper">
-                        <properties>
-                            <property name="count" value="#{jobParameters['count']}"/>
+                    <plan partitions="2" threads="2">
+                        <properties partition="0">
+                            <property name="rangeStartPercent" value="0"/>
+                            <property name="rangeEndPercent" value="50"/>
                         </properties>
-                    </mapper>
+                        <properties partition="1">
+                            <property name="rangeStartPercent" value="50"/>
+                            <property name="rangeEndPercent" value="100"/>
+                        </properties>
+                    </plan>
                 </partition>
             </step>
         </flow>
@@ -31,8 +37,9 @@
                 <chunk item-count="4">
                     <reader ref="numberItemReader">
                         <properties>
-                            <property name="firstNumber" value="1"/>
-                            <property name="lastNumber" value="#{jobParameters['count']}"/>
+                            <property name="count" value="#{jobParameters['count']}"/>
+                            <property name="rangeStartPercent" value="0"/>
+                            <property name="rangeEndPercent" value="100"/>
                         </properties>
                     </reader>
                     <processor ref="numberPowerProcessor">

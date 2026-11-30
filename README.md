@@ -72,8 +72,8 @@ flowchart TD
     stop["REST stop request"] -.-> split
     split --> square["squareFlow<br/>squareNumbers"]
     split --> cube["cubeFlow<br/>cubeNumbers<br/>Cube each item and log chunks"]
-    square --> first["Partition 0<br/>Square the first range"]
-    square -->|When count exceeds 1| second["Partition 1<br/>Square the second range"]
+    square --> first["Partition 0<br/>Square the first 50%"]
+    square --> second["Partition 1<br/>Square the remaining inputs"]
     first --> squaresDone["Wait for square partitions"]
     second --> squaresDone
     squaresDone --> join["Wait for both flows"]
@@ -84,10 +84,15 @@ flowchart TD
 
 | Chunk component | Role |
 | --- | --- |
-| [`SquarePartitionMapper`](src/main/java/com/example/batch/SquarePartitionMapper.java) | Assigns two disjoint, roughly equal ranges to the square step and requests a worker for each. A single input uses one partition. |
 | [`NumberItemReader`](src/main/java/com/example/batch/NumberItemReader.java) | Reads its assigned range, waits 125 ms per item, and returns the last read position as its checkpoint. Each square partition has its own reader. The cube step reads the full range in one reader. |
 | [`NumberPowerProcessor`](src/main/java/com/example/batch/NumberPowerProcessor.java) | Raises each integer to the exponent configured in the job XML. The square step uses 2 and the cube step uses 3. |
 | [`NumberItemWriter`](src/main/java/com/example/batch/NumberItemWriter.java) | Logs the batch execution ID, step name, and the list of transformed values. |
+
+The `squareNumbers` step declares `<plan partitions="2" threads="2">` in the job XML.
+The plan assigns the percentage boundaries 0–50 and 50–100. The reader applies each
+boundary to `count` and rounds down. It reads items above the lower boundary through
+the upper boundary, so the two ranges cover the input exactly once. With `count=1`,
+partition 0 has no work and partition 1 processes the single item.
 
 Both steps use `item-count="4"`. Each square partition writes and checkpoints its own
 chunks, including a final partial chunk when needed. For `count=5`, partition 0 reads
@@ -98,8 +103,8 @@ the cube flow can interleave.
 A stop request targets the entire execution. Liberty brings the active chunk steps
 to a stop and may write a partial chunk before the job reaches `STOPPED`.
 The reader supports reopening from a checkpoint through the Batch runtime. Use the
-original `count` when restarting through Liberty so the square partition ranges match
-their checkpoints. The sample REST API exposes start, stop, and status operations.
+original `count` and partition boundaries when restarting through Liberty so the
+square partition ranges match their checkpoints. The sample REST API exposes start, stop, and status operations.
 
 ## REST API
 
