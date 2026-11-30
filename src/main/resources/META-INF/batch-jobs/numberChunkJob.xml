@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<job id="numberChunkJob" xmlns="https://jakarta.ee/xml/ns/jakartaee" version="2.0">
+    <split id="parallelPowers">
+        <flow id="squareFlow">
+            <step id="squareNumbers">
+                <chunk item-count="4">
+                    <reader ref="numberItemReader">
+                        <properties>
+                            <property name="count" value="#{jobParameters['count']}"/>
+                        </properties>
+                    </reader>
+                    <processor ref="numberPowerProcessor">
+                        <properties>
+                            <property name="exponent" value="2"/>
+                        </properties>
+                    </processor>
+                    <writer ref="numberItemWriter"/>
+                </chunk>
+            </step>
+        </flow>
+        <flow id="cubeFlow">
+            <step id="cubeNumbers">
+                <chunk item-count="4">
+                    <reader ref="numberItemReader">
+                        <properties>
+                            <property name="count" value="#{jobParameters['count']}"/>
+                        </properties>
+                    </reader>
+                    <processor ref="numberPowerProcessor">
+                        <properties>
+                            <property name="exponent" value="3"/>
+                        </properties>
+                    </processor>
+                    <writer ref="numberItemWriter"/>
+                </chunk>
+            </step>
+        </flow>
+    </split>
+</job>

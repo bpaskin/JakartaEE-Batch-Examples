@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<job id="greetingJob" xmlns="https://jakarta.ee/xml/ns/jakartaee" version="2.0">
+    <step id="prepareGreeting" next="greet">
+        <batchlet ref="prepareGreetingBatchlet">
+            <properties>
+                <property name="name" value="#{jobParameters['name']}"/>
+                <property name="count" value="#{jobParameters['count']}"/>
+            </properties>
+        </batchlet>
+    </step>
+    <step id="greet" next="summarizeGreeting">
+        <batchlet ref="greetingBatchlet">
+            <properties>
+                <property name="name" value="#{jobParameters['name']}"/>
+                <property name="count" value="#{jobParameters['count']}"/>
+            </properties>
+        </batchlet>
+    </step>
+    <step id="summarizeGreeting">
+        <batchlet ref="summarizeGreetingBatchlet">
+            <properties>
+                <property name="name" value="#{jobParameters['name']}"/>
+                <property name="count" value="#{jobParameters['count']}"/>
+            </properties>
+        </batchlet>
+    </step>
+</job>
