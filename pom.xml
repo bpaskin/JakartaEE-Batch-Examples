@@ -13,7 +13,6 @@
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <liberty.runtime.version>26.0.0.9</liberty.runtime.version>
     </properties>
 
     <dependencies>
@@ -65,7 +64,6 @@
                     <runtimeArtifact>
                         <groupId>io.openliberty</groupId>
                         <artifactId>openliberty-runtime</artifactId>
-                        <version>${liberty.runtime.version}</version>
                         <type>zip</type>
                     </runtimeArtifact>
                 </configuration>

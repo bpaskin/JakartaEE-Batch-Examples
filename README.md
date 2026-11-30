@@ -19,7 +19,7 @@ Use JDK 17 or later and Maven 3.8 or later. Run from the project root.
 mvn liberty:run
 ```
 
-The Maven plugin installs Open Liberty 26.0.0.9, builds the WAR, and deploys it to
+The Maven plugin installs Open Liberty, builds the WAR, and deploys it to
 the `jakartaBatchExample` server. The local API base is
 `http://localhost:9081/jakartaBatchExample/api`.
 
@@ -230,19 +230,19 @@ Use `--url` to test a different API base URL.
 The WAR uses Liberty-provided Jakarta APIs. The sample's Maven configuration and
 server features are defined in [`pom.xml`](pom.xml) and
 [`server.xml`](src/main/liberty/config/server.xml).
-[Open Liberty Jakarta EE platform features](https://www.openliberty.io/docs/26.0.0.9/reference/platform/JakartaEE.html)
+[Open Liberty Jakarta EE platform features](https://www.openliberty.io/docs/latest/reference/platform/JakartaEE.html)
 
 ### View jobs in Admin Center or LibertyConsole
 
 Deploy the WAR to the Liberty server that will run the jobs. Enable `batch-2.1` and
 `batchManagement-1.0` there and configure HTTPS for the console. Start the jobs
 through that server's sample REST API so their executions appear in its batch
-repository. [Open Liberty Batch Management feature](https://www.openliberty.io/docs/26.0.0.9/reference/feature/batchManagement-1.0.html)
+repository. [Open Liberty Batch Management feature](https://www.openliberty.io/docs/latest/reference/feature/batchManagement-1.0.html)
 
 - **Liberty Admin Center.** Enable `adminCenter-1.0`, sign in at `/adminCenter` over
   HTTPS, and open **Java Batch** from the Toolbox. The account needs a reader or
   administrator management role and a `com.ibm.ws.batch` authorization role
-  such as `batchAdmin`. [Open Liberty Admin Center setup](https://www.openliberty.io/docs/26.0.0.9/admin-center.html)
+  such as `batchAdmin`. [Open Liberty Admin Center setup](https://www.openliberty.io/docs/latest/admin-center.html)
 - **LibertyConsole.** Install and enable `usr:console-1.0`, open `/console/` over
   HTTPS, and sign in as an administrator with access to the Batch Management API.
   Open the **Batch** page to view job instances, executions, and steps.
