@@ -9,7 +9,7 @@ Both jobs have REST endpoints to start an execution, request a stop, and read it
 | `numberChunkJob` | Two parallel flows in a split, each with a chunk step | Squares and cubes the same input sequence in separate flows and logs their output. |
 
 [Run locally](#run-locally) · [Job flows](#job-flows) · [REST API](#rest-api) ·
-[Build and test](#build-and-test) · [Deploy to Liberty](#deploy-to-an-existing-liberty-server)
+[Build the WAR](#build-the-war) · [Deploy to Liberty](#deploy-to-an-existing-liberty-server)
 
 ## Run locally
 
@@ -195,21 +195,10 @@ and the chunk writers' output in Liberty's `messages.log`.
 tail -f target/liberty/wlp/usr/servers/jakartaBatchExample/logs/messages.log
 ```
 
-## Build and test
+## Build the WAR
 
 Build the deployable archive with `mvn clean package`. The WAR is
-`target/jakartaBatchExample.war`. With Liberty running, use Python 3 to run
-[`scripts/smoke-test.py`](scripts/smoke-test.py) without additional packages.
-
-```sh
-python3 scripts/smoke-test.py
-```
-
-The smoke test verifies all three greeting batchlets run in order, both chunk flows
-complete and run concurrently, both stop endpoints work, and the summary step is
-skipped when the greeting job stops during `greet`. It also checks validation, default
-parameters, the legacy start endpoint, and missing or mismatched execution IDs.
-Use `--url` to test a different API base URL.
+`target/jakartaBatchExample.war`.
 
 ## Deploy to an existing Liberty server
 
@@ -217,8 +206,7 @@ Use `--url` to test a different API base URL.
 2. Build with `mvn clean package` and copy `target/jakartaBatchExample.war` into the server's
    `dropins/` directory. For deployments managed in `server.xml`, install the WAR in
    `apps/` and use the sample's `webApplication` element.
-3. Use the target server's host, port, and context root when calling the API. Run the
-   smoke test with `--url` set to that deployment's API base.
+3. Use the target server's host, port, and context root when calling the API.
 
 | Feature | Role |
 | --- | --- |
