@@ -8,8 +8,12 @@ Both jobs have REST endpoints to start an execution, request a stop, and read it
 | `greetingJob` | Three sequential batchlets | Logs the preparation and greetings, then records a summary as the job exit status. |
 | `numberChunkJob` | Two parallel chunk flows, with a partitioned square step | Squares and cubes the same input sequence in separate flows and logs their output. |
 
-[Run locally](#run-locally) · [Job flows](#job-flows) · [REST API](#rest-api) ·
-[Build the WAR](#build-the-war) · [Deploy to Liberty](#deploy-to-an-existing-liberty-server)
+[Batch concepts](#batch-concepts) · [Run locally](#run-locally) · [Job flows](#job-flows) ·
+[REST API](#rest-api) · [Build the WAR](#build-the-war) · [Deploy to Liberty](#deploy-to-an-existing-liberty-server)
+
+## Batch concepts
+
+![Jakarta Batch infographic comparing batchlets, chunk steps, splits, partitions, and distributed batch with two Liberty partition executors](docs/images/how-jakarta-batch-works.png)
 
 ## Run locally
 
