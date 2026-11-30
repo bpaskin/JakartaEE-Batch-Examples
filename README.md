@@ -6,7 +6,7 @@ Both jobs have REST endpoints to start an execution, request a stop, and read it
 | Job | Processing model | Result |
 | --- | --- | --- |
 | `greetingJob` | Three sequential batchlets | Logs the preparation and greetings, then records a summary as the job exit status. |
-| `numberChunkJob` | Two parallel flows in a split, each with a chunk step | Squares and cubes the same input sequence in separate flows and logs their output. |
+| `numberChunkJob` | Two parallel chunk flows, with a partitioned square step | Squares and cubes the same input sequence in separate flows and logs their output. |
 
 [Run locally](#run-locally) · [Job flows](#job-flows) · [REST API](#rest-api) ·
 [Build the WAR](#build-the-war) · [Deploy to Liberty](#deploy-to-an-existing-liberty-server)
@@ -70,30 +70,36 @@ from 1 through `count`. [Jakarta Batch 2.1 specification](https://jakarta.ee/spe
 flowchart TD
     start([Start numberChunkJob]) --> split["parallelPowers split"]
     stop["REST stop request"] -.-> split
-    split --> square["squareFlow<br/>squareNumbers<br/>Read and square each item<br/>Log up to 4 results per chunk"]
-    split --> cube["cubeFlow<br/>cubeNumbers<br/>Read and cube each item<br/>Log up to 4 results per chunk"]
-    square --> join["Wait for both flows"]
+    split --> square["squareFlow<br/>squareNumbers"]
+    split --> cube["cubeFlow<br/>cubeNumbers<br/>Cube each item and log chunks"]
+    square --> first["Partition 0<br/>Square the first range"]
+    square -->|When count exceeds 1| second["Partition 1<br/>Square the second range"]
+    first --> squaresDone["Wait for square partitions"]
+    second --> squaresDone
+    squaresDone --> join["Wait for both flows"]
     cube --> join
     join -->|Both flows finish successfully| completed([COMPLETED])
     join -->|Stop finishes| stopped([STOPPED])
 ```
 
-| Chunk component | What it does in each flow |
+| Chunk component | Role |
 | --- | --- |
-| [`NumberItemReader`](src/main/java/com/example/batch/NumberItemReader.java) | Reads one integer at a time, waits 125 ms per item, and returns the last read position as its checkpoint. |
+| [`SquarePartitionMapper`](src/main/java/com/example/batch/SquarePartitionMapper.java) | Assigns two disjoint, roughly equal ranges to the square step and requests a worker for each. A single input uses one partition. |
+| [`NumberItemReader`](src/main/java/com/example/batch/NumberItemReader.java) | Reads its assigned range, waits 125 ms per item, and returns the last read position as its checkpoint. Each square partition has its own reader. The cube step reads the full range in one reader. |
 | [`NumberPowerProcessor`](src/main/java/com/example/batch/NumberPowerProcessor.java) | Raises each integer to the exponent configured in the job XML. The square step uses 2 and the cube step uses 3. |
 | [`NumberItemWriter`](src/main/java/com/example/batch/NumberItemWriter.java) | Logs the batch execution ID, step name, and the list of transformed values. |
 
-Both steps use `item-count="4"`. On a normal run, Liberty writes and checkpoints each
-full chunk, then handles any remaining items as a final partial chunk. For `count=5`,
-`squareNumbers` writes `[1, 4, 9, 16]` and `[25]`. In parallel, `cubeNumbers` writes
-`[1, 8, 27, 64]` and `[125]`. Each step reports a `READ_COUNT` and `WRITE_COUNT` of 5
-and a `COMMIT_COUNT` of 2. The two flows can interleave in the log.
+Both steps use `item-count="4"`. Each square partition writes and checkpoints its own
+chunks, including a final partial chunk when needed. For `count=5`, partition 0 reads
+1–2 and writes `[1, 4]`. Partition 1 reads 3–5 and writes `[9, 16, 25]`. In parallel,
+`cubeNumbers` writes `[1, 8, 27, 64]` and `[125]`. Log messages from the partitions and
+the cube flow can interleave.
 
 A stop request targets the entire execution. Liberty brings the active chunk steps
 to a stop and may write a partial chunk before the job reaches `STOPPED`.
-The reader supports reopening from a checkpoint through the Batch runtime.
-The sample REST API exposes start, stop, and status operations.
+The reader supports reopening from a checkpoint through the Batch runtime. Use the
+original `count` when restarting through Liberty so the square partition ranges match
+their checkpoints. The sample REST API exposes start, stop, and status operations.
 
 ## REST API
 
@@ -156,8 +162,10 @@ stop, and status responses include `Cache-Control: no-store`.
 | `parameters` | The job parameters as strings, including values supplied by defaults. |
 | `steps` | Recorded step executions, each with `stepName`, `batchStatus`, `exitStatus`, `startTime`, `endTime`, and a `metrics` object. |
 
+During startup, `steps` can be empty while Liberty initializes the step executions.
 The chunk step metrics include `READ_COUNT`, `WRITE_COUNT`, and `COMMIT_COUNT`.
-Use `stepName` to identify a flow's step and its timestamps to compare the two flows.
+The `squareNumbers` step reports totals across its partitions. Use `stepName` and
+the step timestamps to compare the two flows.
 
 ### Try both jobs
 

@@ -12,19 +12,23 @@ import java.io.Serializable;
 public class NumberItemReader extends AbstractItemReader {
 
     @Inject
-    @BatchProperty(name = "count")
-    private Integer count;
+    @BatchProperty(name = "firstNumber")
+    private Integer firstNumber;
+
+    @Inject
+    @BatchProperty(name = "lastNumber")
+    private Integer lastNumber;
 
     private int lastRead;
 
     @Override
     public void open(Serializable checkpoint) {
-        lastRead = checkpoint == null ? 0 : (Integer) checkpoint;
+        lastRead = checkpoint == null ? firstNumber - 1 : (Integer) checkpoint;
     }
 
     @Override
     public Integer readItem() throws InterruptedException {
-        if (lastRead >= count) {
+        if (lastRead >= lastNumber) {
             return null;
         }
         // Pace the sample so a stop request can be observed at a chunk boundary.

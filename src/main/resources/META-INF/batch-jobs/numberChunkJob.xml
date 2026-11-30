@@ -6,7 +6,8 @@
                 <chunk item-count="4">
                     <reader ref="numberItemReader">
                         <properties>
-                            <property name="count" value="#{jobParameters['count']}"/>
+                            <property name="firstNumber" value="#{partitionPlan['firstNumber']}"/>
+                            <property name="lastNumber" value="#{partitionPlan['lastNumber']}"/>
                         </properties>
                     </reader>
                     <processor ref="numberPowerProcessor">
@@ -16,6 +17,13 @@
                     </processor>
                     <writer ref="numberItemWriter"/>
                 </chunk>
+                <partition>
+                    <mapper ref="squarePartitionMapper">
+                        <properties>
+                            <property name="count" value="#{jobParameters['count']}"/>
+                        </properties>
+                    </mapper>
+                </partition>
             </step>
         </flow>
         <flow id="cubeFlow">
@@ -23,7 +31,8 @@
                 <chunk item-count="4">
                     <reader ref="numberItemReader">
                         <properties>
-                            <property name="count" value="#{jobParameters['count']}"/>
+                            <property name="firstNumber" value="1"/>
+                            <property name="lastNumber" value="#{jobParameters['count']}"/>
                         </properties>
                     </reader>
                     <processor ref="numberPowerProcessor">

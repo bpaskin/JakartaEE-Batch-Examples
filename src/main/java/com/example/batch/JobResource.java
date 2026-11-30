@@ -25,6 +25,7 @@ import java.net.URI;
 import java.util.Date;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.TreeMap;
@@ -108,8 +109,7 @@ public class JobResource {
                 parameters.put(name, jobParameters.getProperty(name));
             }
             result.put("parameters", parameters);
-            result.put("steps", jobs.getStepExecutions(executionId).stream()
-                .map(JobResource::step).toList());
+            result.put("steps", stepResults(executionId));
             return Response.ok(result).header("Cache-Control", "no-store").build();
         } catch (NoSuchJobExecutionException e) {
             throw unknownExecution(executionId);
@@ -159,6 +159,23 @@ public class JobResource {
             .location(statusUrl)
             .header("Cache-Control", "no-store")
             .build();
+    }
+
+    private List<Map<String, Object>> stepResults(long executionId) {
+        List<StepExecution> executions;
+        try {
+            executions = jobs.getStepExecutions(executionId);
+        } catch (NullPointerException e) {
+            StackTraceElement[] trace = e.getStackTrace();
+            String libertyComparator = "com.ibm.jbatch.container.services.impl."
+                + "MemoryPersistenceManagerImpl$StepExecutionStartDateComparator";
+            if (trace.length == 0 || !libertyComparator.equals(trace[0].getClassName())) {
+                throw e;
+            }
+            // Liberty's in-memory repository can sort step executions before their start times are set.
+            return List.of();
+        }
+        return executions.stream().map(JobResource::step).toList();
     }
 
     private static Map<String, Object> step(StepExecution execution) {
